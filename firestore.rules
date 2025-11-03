@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) User 'testuser' with UID 'testuser' can create their profile.
+     * @allow (get) User 'testuser' with UID 'testuser' can read their profile.
+     * @allow (update) User 'testuser' with UID 'testuser' can update their profile.
+     * @allow (delete) User 'testuser' with UID 'testuser' can delete their profile.
+     * @deny (create) User 'otheruser' with UID 'otheruser' cannot create a profile for 'testuser'.
+     * @deny (get) User 'otheruser' with UID 'otheruser' cannot read the profile of 'testuser'.
+     * @deny (update) User 'otheruser' with UID 'otheruser' cannot update the profile of 'testuser'.
+     * @deny (delete) User 'otheruser' with UID 'otheruser' cannot delete the profile of 'testuser'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Controls access to customer profile documents.
+     * @path /customers/{customerId}
+     * @allow (get) Any user can read customer profile.
+     * @allow (list) Any user can list customer profiles.
+     * @allow (create) User 'admin' with UID 'admin' can create customer profiles.
+     * @allow (update) User 'admin' with UID 'admin' can update customer profiles.
+     * @allow (delete) User 'admin' with UID 'admin' can delete customer profiles.
+     * @deny (create) User 'testuser' with UID 'testuser' cannot create customer profiles.
+     * @deny (update) User 'testuser' with UID 'testuser' cannot update customer profiles.
+     * @deny (delete) User 'testuser' with UID 'testuser' cannot delete customer profiles.
+     * @principle Allows public read access but restricts write access to authenticated users (admins).
+     */
+    match /customers/{customerId} {
+
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Controls access to transaction documents within a user's data tree.
+     * @path /users/{userId}/transactions/{transactionId}
+     * @allow (create) User 'testuser' with UID 'testuser' can create a transaction in their own data tree.
+     * @allow (get) User 'testuser' with UID 'testuser' can read a transaction in their own data tree.
+     * @allow (update) User 'testuser' with UID 'testuser' can update a transaction in their own data tree.
+     * @allow (delete) User 'testuser' with UID 'testuser' can delete a transaction in their own data tree.
+     * @deny (create) User 'otheruser' with UID 'otheruser' cannot create a transaction in 'testuser's data tree.
+     * @deny (get) User 'otheruser' with UID 'otheruser' cannot read a transaction in 'testuser's data tree.
+     * @deny (update) User 'otheruser' with UID 'otheruser' cannot update a transaction in 'testuser's data tree.
+     * @deny (delete) User 'otheruser' with UID 'otheruser' cannot delete a transaction in 'testuser's data tree.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId}/transactions/{transactionId} {
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+  }
+}

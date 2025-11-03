@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role.",
+          "enum": [
+            "admin",
+            "user"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "role"
+      ]
+    },
+    "Customer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Customer",
+      "type": "object",
+      "description": "Represents a customer with their financial information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the customer."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the customer."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the customer.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the customer."
+        },
+        "joinDate": {
+          "type": "string",
+          "description": "Date the customer joined.",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "joinDate"
+      ]
+    },
+    "Deposit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Deposit",
+      "type": "object",
+      "description": "Represents a deposit record for a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the deposit record."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the deposit.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the deposit."
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "date",
+        "amount"
+      ]
+    },
+    "Loan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Loan",
+      "type": "object",
+      "description": "Represents a loan record for a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the loan record."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer."
+        },
+        "loanAmount": {
+          "type": "number",
+          "description": "Amount of the loan."
+        },
+        "interestRate": {
+          "type": "number",
+          "description": "Interest rate of the loan."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date of the loan.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "loanAmount",
+        "interestRate",
+        "dueDate"
+      ]
+    },
+    "Interest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Interest",
+      "type": "object",
+      "description": "Represents an interest record, associated with a deposit or loan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the interest record."
+        },
+        "depositId": {
+          "type": "string",
+          "description": "Reference to Deposit."
+        },
+        "loanId": {
+          "type": "string",
+          "description": "Reference to Loan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date the interest was calculated.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of interest."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of interest, e.g., 'earned' or 'paid'."
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "amount",
+        "type"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "email"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores user profile information like role and name. Only the owning user can read or write their own profile."
+    },
+    "/customers/{customerId}": {
+      "schema": {
+        "$ref": "#/entities/Customer"
+      },
+      "description": "Stores customer profiles. This collection is publicly readable to populate the login screen, but writable only by authenticated users (admins)."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": {
+        "oneOf": [
+          {
+            "$ref": "#/entities/Deposit"
+          },
+          {
+            "$ref": "#/entities/Loan"
+          },
+          {
+            "$ref": "#/entities/Interest"
+          }
+        ]
+      },
+      "description": "Stores all financial transactions (deposits, loans, interest) for a user. Path-based ownership ensures data privacy."
+    }
+  }
+}

@@ -1,0 +1,158 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 140 50% 98%;
+    --foreground: 140 10% 20%;
+    --card: 140 30% 100%;
+    --card-foreground: 140 10% 20%;
+    --popover: 140 30% 100%;
+    --popover-foreground: 140 10% 20%;
+    --primary: 182 50% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 15% 96%;
+    --secondary-foreground: 150 10% 20%;
+    --muted: 150 15% 96%;
+    --muted-foreground: 150 10% 45%;
+    --accent: 29 93% 54%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 150 15% 90%;
+    --input: 150 15% 90%;
+    --ring: 182 50% 42%;
+    --chart-1: 182 50% 42%;
+    --chart-2: 29 93% 54%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+    --sidebar-background: 150 15% 97%;
+    --sidebar-foreground: 150 10% 20%;
+    --sidebar-primary: 182 50% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 150 15% 92%;
+    --sidebar-accent-foreground: 150 10% 20%;
+    --sidebar-border: 150 15% 88%;
+    --sidebar-ring: 182 50% 42%;
+  }
+  .dark {
+    --background: 150 15% 12%;
+    --foreground: 0 0% 98%;
+    --card: 150 15% 15%;
+    --card-foreground: 0 0% 98%;
+    --popover: 150 15% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 182 50% 52%;
+    --primary-foreground: 150 10% 10%;
+    --secondary: 150 15% 20%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 150 15% 20%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 29 93% 64%;
+    --accent-foreground: 150 10% 10%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 150 15% 25%;
+    --input: 150 15% 25%;
+    --ring: 182 50% 52%;
+    --chart-1: 182 50% 52%;
+    --chart-2: 29 93% 64%;
+    --chart-3: 190 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 150 15% 14%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 182 50% 52%;
+    --sidebar-primary-foreground: 150 10% 10%;
+    --sidebar-accent: 150 15% 22%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 150 15% 25%;
+    --sidebar-ring: 182 50% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background: hsl(var(--background));
+  }
+}
+
+@media print {
+  body {
+    background: none !important;
+  }
+
+  body.is-printing {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .is-printing main {
+    padding: 0 !important;
+    min-height: initial !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-only {
+    display: block !important;
+  }
+  
+  .print-hide {
+    display: none !important;
+  }
+
+  .printable-card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  
+  input, select {
+    border: none !important;
+    background-color: transparent !important;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding: 0;
+  }
+
+  /* Hide elements not in the active print section */
+  .is-printing .printable-card > [data-radix-collapsible-content] > [data-radix-tabs-content]:not([data-state="active"]) {
+    display: none !important;
+  }
+
+  /* For monthly reports, only show the expanded item */
+  .is-printing [data-radix-value="monthly"] [data-state="closed"] {
+    display: none !important;
+  }
+  .is-printing [data-radix-value="monthly"] [data-state="open"] {
+    page-break-before: auto !important;
+    border-bottom: none;
+  }
+  .is-printing [data-radix-value="monthly"] .accordion-content {
+      display: block !important;
+  }
+  .is-printing [data-radix-value="monthly"] .accordion-trigger > svg {
+      display: none !important;
+  }
+
+  /* For ledger, show all items */
+  .is-printing [data-radix-value="ledger"] .monthly-report-print-item {
+    page-break-inside: avoid;
+  }
+}
+
+@layer utilities {
+  .print-only {
+    display: none;
+  }
+}
